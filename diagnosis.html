@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>The Arcane Paw — Scroll Composer</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f4f4f4; }
+    nav {
+      background: #333;
+      color: white;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav .title { font-weight: bold; font-size: 1.2rem; }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+    .container {
+      padding: 2rem;
+    }
+    select, textarea, button {
+      width: 100%;
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+    textarea {
+      height: 300px;
+      padding: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      resize: vertical;
+    }
+    .file-input {
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="title">🐾 The Arcane Paw</div>
+    <div>
+      <a href="index.html">🏠 Dashboard</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Scroll Composer</h2>
+
+    <label for="format">Choose Scroll Type:</label>
+    <select id="format" onchange="loadTemplate()">
+      <option value=".potifor">Potion Formula (.potifor)</option>
+      <option value=".stock">Inventory Scroll (.stock)</option>
+      <option value=".diag">Diagnostic Scroll (.diag)</option>
+      <option value=".md">Markdown Scroll (.md)</option>
+      <option value=".txt">Plain Text Scroll (.txt)</option>
+      <option value=".pdf">Formal Scroll (.pdf)</option>
+    </select>
+
+    <textarea id="scrollText" placeholder="Begin your scroll here..."></textarea>
+
+    <div class="file-input">
+      <label for="fileUpload">Load Existing Scroll:</label>
+      <input type="file" id="fileUpload" accept=".potifor,.stock,.diag,.md,.txt,.pdf">
+    </div>
+
+    <button onclick="saveScroll()">Save Scroll</button>
+  </div>
+
+  <script>
+    function loadTemplate() {
+      const format = document.getElementById('format').value;
+      const textarea = document.getElementById('scrollText');
+
+      switch (format) {
+        case '.potifor':
+          textarea.value = `The Arcane Paw · Potion Formula\nScroll Type: .potifor\n\n[Ingredients]\n- \n- \n\n[Instructions]\n1. \n2. \n`;
+          break;
+        case '.stock':
+          textarea.value = `The Arcane Paw · Inventory Scroll\nScroll Type: .stock\n\nItem,Quantity,Location\n`;
+          break;
+        case '.diag':
+          textarea.value = `The Arcane Paw · Diagnostic Scroll\nScroll Type: .diag\n\n[Patient Name]: \n[Symptoms]: \n[Diagnosis]: \n[Treatment Plan]: \n`;
+          break;
+        case '.md':
+          textarea.value = `# The Arcane Paw Scroll\n\n## Notes\n- `;
+          break;
+        case '.txt':
+          textarea.value = `The Arcane Paw · Plain Text Scroll\n\n`;
+          break;
+        case '.pdf':
+          textarea.value = `⚠️ PDF preview not supported here.`;
+          break;
+        default:
+          textarea.value = '';
+      }
+    }
+
+    document.getElementById('fileUpload').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById('scrollText').value = e.target.result;
+      };
+
+      if (file.type === 'application/pdf') {
+        alert("PDF preview not supported here — use JoyVetCore for parsing.");
+      } else {
+        reader.readAsText(file);
+      }
+    });
+
+    function saveScroll() {
+      const format = document.getElementById('format').value;
+      const content = document.getElementById('scrollText').value;
+      const blob = new Blob([content], { type: 'text/plain' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `arcane-scroll${format}`;
+      link.click();
+    }
+
+    // Load default template on page load
+    window.onload = loadTemplate;
+  </script>
+</body>
+</html>
